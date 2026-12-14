@@ -975,17 +975,24 @@ footer {
   .hero-copy > p { max-width: 20rem; }
 }
 @media (max-width: 55rem) {
+  /* Match the reserved scrollbar gutter to the open menu. */
+  html:has(.navigation.open) { overflow: hidden; background: var(--forest); }
+  body:has(.navigation.open) { background: var(--paper); }
+  .menu-backdrop { position: fixed; inset: var(--header) 0 0; background: #011e1e52; }
   .header-inner { display: flex; justify-content: space-between; }
   .brand { gap: .5rem; }
   .brand > span { font-size: 1.19rem; }
   .brand img { height: 2.28rem; }
   .header-tools { gap: .4rem; }
   .menu-toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -.55rem; }
+  .menu-toggle[aria-expanded="true"] { color: var(--color-gold); }
   .navigation {
     display: none;
     position: absolute;
     inset: 100% 0 auto;
-    padding: .8rem var(--gutter) 1.2rem;
+    justify-self: stretch;
+    padding: .8rem var(--gutter) max(1.2rem, env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - var(--header));
     max-height: calc(100dvh - var(--header));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -996,10 +1003,14 @@ footer {
     box-shadow: 0 15px 30px #001e2030;
   }
   .navigation.open { display: grid; gap: 0; }
-  .navigation a { justify-content: space-between; padding-block: .9rem; font-size: 1rem; }
+  .navigation a { justify-content: space-between; gap: 1rem; padding-block: .9rem; font-size: 1rem; }
   .navigation a + a { border-top: 1px solid #ffffff25; }
   .navigation svg { display: block; color: var(--color-gold); }
   .navigation a::after { display: none; }
+}
+@media (34rem <= width <= 55rem) and (max-height: 27rem) {
+  .navigation.open { grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+  .navigation a:nth-child(2) { border-top: 0; }
 }
 @media (max-width: 47.99rem) {
   :root { --header: 4.5rem; --gutter: clamp(1.1rem, 5vw, 2rem); --section-gap: 3.35rem; }

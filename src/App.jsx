@@ -118,8 +118,9 @@ function Header() {
 
   return (
     <header className="site-header" onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) closeMenu()
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu()
     }}>
+      {open && <div className="menu-backdrop" aria-hidden="true" onClick={closeMenu} />}
       <div className="wrap header-inner">
         <Brand onClick={closeMenu} />
         <div className="header-tools">
