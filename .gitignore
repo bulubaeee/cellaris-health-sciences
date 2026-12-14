@@ -1,0 +1,12 @@
+# Installed dependencies and generated builds
+node_modules/
+dist/
+
+# Local deployment settings and environment files
+.vercel/
+.env
+.env.*
+!.env.example
+
+# Local logs
+*.log
