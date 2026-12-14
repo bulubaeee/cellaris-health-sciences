@@ -102,7 +102,7 @@ export function FooterContacts() {
   )
 }
 
-function ContactLinks({ message }) {
+export function ContactLinks({ message }) {
   const methods = contactMethods(message || 'Hello Cellaris! I would like to learn more about your research peptide collection.')
   return (
     <div className="contact-options">

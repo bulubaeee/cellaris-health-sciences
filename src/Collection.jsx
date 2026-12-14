@@ -325,7 +325,7 @@ function ProductPreview({ product, variant, onSelect, dialog }) {
   )
 }
 
-function ProductCard({ product, initialVariant, cardRef, single }) {
+function ProductCard({ product, initialVariant, cardRef }) {
   const { code, image, name } = product
   const [variant, setVariant] = useState(initialVariant)
   const { size, samplePrice } = variant
@@ -346,7 +346,6 @@ function ProductCard({ product, initialVariant, cardRef, single }) {
           <h3>{name}</h3>
           <span className="product-code">{code}</span>
         </div>
-        {single && product.description && <p className="product-summary">{product.description}</p>}
         <div className="product-offer">
           <VialOptions product={product} size={size} onSelect={setVariant} />
           <SamplePrice amount={samplePrice} />
@@ -375,12 +374,16 @@ export default function Collection({ ref }) {
   const firstExtra = useRef(null)
   const section = useRef(null)
 
+  function selectCategory(name) {
+    setQuery('')
+    setFilter('All')
+    setCategory(name)
+    setExpanded(false)
+  }
+
   useImperativeHandle(ref, () => ({
-    browseCategory(name, initial = false) {
-      setQuery('')
-      setFilter('All')
-      setCategory(name)
-      setExpanded(false)
+    browseCategory(name = allProducts, initial = false) {
+      selectCategory(name)
       if (!initial) section.current.focus({ preventScroll: true })
       section.current.scrollIntoView({ behavior: initial ? 'instant' : 'auto' })
     },
@@ -411,16 +414,10 @@ export default function Collection({ ref }) {
   }
 
   function chooseCategory(label) {
-    if (categoryLinks.some(link => link.href === window.location.hash)) {
-      const href = categoryLinks.find(link => link.name === label)?.href ?? '#collection'
-      window.history.replaceState(window.history.state, '', href)
-    }
-    setCategory(label)
-    if (label === allProducts) {
-      setQuery('')
-      setFilter('All')
-    }
-    setExpanded(false)
+    // Keep a shareable category URL without scrolling away from the pills.
+    const href = categoryLinks.find(link => link.name === label)?.href ?? '#collection'
+    window.history.replaceState(window.history.state, '', href)
+    selectCategory(label)
   }
 
   function resetSearch() {
@@ -498,7 +495,6 @@ export default function Collection({ ref }) {
               key={product.code + (initialVariant.size ?? '')}
               product={product}
               initialVariant={initialVariant}
-              single={results.length === 1}
               cardRef={index === previewCount ? firstExtra : undefined}
             />
           ))}

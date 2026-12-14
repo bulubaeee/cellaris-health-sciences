@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/faq", "destination": "/index.html" },
+    { "source": "/contacts", "destination": "/index.html" }
+  ]
+}

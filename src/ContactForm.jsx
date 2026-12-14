@@ -22,7 +22,7 @@ export default function ContactForm({ children }) {
         <div className="inquiry-fields">
           <label>
             Full name
-            <input name="from_name" autoComplete="name" placeholder="Your full name" required maxLength={100} pattern=".*\S.*" />
+            <input id="inquiry-name" name="from_name" autoComplete="name" placeholder="Your full name" required maxLength={100} pattern=".*\S.*" />
           </label>
           <label>
             Email address

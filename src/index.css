@@ -109,7 +109,7 @@ h2 { font-size: clamp(2.8rem, 4.45vw, 4.6rem); }
 .brand img { width: auto; height: 2.95rem; }
 .brand > span { display: grid; gap: .32em; font-size: 1.5rem; letter-spacing: .19em; text-transform: uppercase; font-weight: 405; line-height: 1; }
 .brand small { font-size: .386em; letter-spacing: .34em; }
-.navigation { display: flex; align-items: center; gap: clamp(1.65rem, 3vw, 3.3rem); }
+.navigation { display: flex; align-items: center; gap: clamp(1.25rem, 2.25vw, 2.6rem); }
 .navigation a, .search-shortcut {
   display: inline-flex;
   min-height: 44px;
@@ -627,7 +627,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
   opacity: .76;
   mask-image: linear-gradient(90deg, black 40%, transparent);
 }
-.contact-intro h2 { font-size: clamp(3rem, 5vw, 4.9rem); margin: 1rem 0 1.15rem; }
+.contact-intro :is(h1, h2) { font-size: clamp(3rem, 5vw, 4.9rem); margin: 1rem 0 1.15rem; }
 .contact-intro em { color: var(--color-gold); }
 .contact-intro p { max-width: 40ch; font-weight: 350; line-height: 1.65; color: #d8e6e0; text-wrap: pretty; }
 .contact-channels {
@@ -742,7 +742,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
   .standards p { font-size: .9rem; }
   .contact-inner { grid-template-columns: minmax(0, 1fr); }
   .contact-intro { padding: 0; }
-  .contact-intro h2 { margin-block: .7rem .9rem; }
+  .contact-intro :is(h1, h2) { margin-block: .7rem .9rem; }
   .contact-channels { margin-top: 1.45rem; }
   .contact-section .brand-waves { inset: 3rem 0 auto auto; width: 54%; height: 14rem; mask-image: linear-gradient(90deg, transparent, black); }
   .inquiry-fields :is(input, select, textarea) { font-size: 1rem; }
@@ -757,12 +757,62 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 36rem) {
   .contact-inner { padding-block: 2.65rem 2rem; }
-  .contact-intro h2 { font-size: clamp(2.7rem, 12vw, 3.25rem); }
+  .contact-intro :is(h1, h2) { font-size: clamp(2.7rem, 12vw, 3.25rem); }
   .contact-section .brand-waves { width: 42%; height: 6.5rem; top: 13rem; }
   .inquiry-form { padding: 1.6rem clamp(1.25rem, 6vw, 2rem); border-radius: 1rem; }
   .inquiry-fields { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
   .inquiry-actions { flex-direction: column; gap: .75rem; margin-top: 1.25rem; }
   .inquiry-actions .action-link { width: 100%; }
+}
+
+/* Contact and FAQ pages */
+.contact-page { padding-top: var(--header); }
+.contact-page .contact-inner { padding-block: clamp(3.25rem, 6.5vw, 7rem); }
+.contact-page .contact-intro { padding-bottom: 0; }
+.contact-page .contact-options { max-width: 25rem; margin-top: 1.8rem; }
+.contact-page .contact-options a { font-weight: 500; background: #04333087; }
+.contact-page .contact-options a:is(:hover, :focus-visible) { background: #174f48; }
+#inquiry-name { scroll-margin-top: 5.5rem; }
+.faq-banner {
+  position: relative;
+  isolation: isolate;
+  padding-block: calc(var(--header) + clamp(3.2rem, 5vw, 5.5rem)) clamp(3.2rem, 5vw, 5.5rem);
+  text-align: center;
+  background: radial-gradient(ellipse at 10% 110%, #11574e, transparent 65%), var(--forest);
+  color: var(--color-cream);
+}
+.faq-banner .brand-waves { width: 56%; height: 55%; opacity: .5; mask-image: linear-gradient(90deg, black, transparent); }
+.faq-banner .eyebrow::after { content: ""; background: currentColor; width: 2.55rem; height: 1px; }
+.faq-banner h1 { margin-top: .85rem; font-size: clamp(2.85rem, 5.3vw, 5.6rem); text-wrap: balance; }
+.faq-banner em { color: var(--color-gold); }
+.faq-list { max-width: 56rem; padding-block: clamp(2rem, 4vw, 4.5rem) var(--section-gap); }
+.faq-list details { border-bottom: 1px solid var(--rule); }
+.faq-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(1.2rem, 2vw, 1.6rem);
+  font: 550 clamp(1.4rem, 2.1vw, 1.8rem)/1.18 var(--serif);
+  letter-spacing: -.025em;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary svg { flex: none; color: #85601c; transition: transform .25s; }
+.faq-list details[open] svg { transform: rotate(45deg); }
+.faq-list summary:hover { color: #3d6c5b; }
+.faq-list details p { max-width: 72ch; padding: 0 1rem 1.6rem 0; color: var(--muted); line-height: 1.75; }
+.faq-list details a { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.faq-contact { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; margin-top: 2rem; color: var(--muted); }
+.faq-contact a { margin-top: 0; color: var(--ink); }
+@media (max-width: 55rem) {
+  .contact-page .contact-inner { padding-block: 2.75rem; }
+  .contact-page .contact-options { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-page .contact-options a { grid-template-columns: 1.35rem minmax(0, 1fr) auto; }
+}
+@media (max-width: 40rem) {
+  .contact-page .contact-options { grid-template-columns: 1fr; }
 }
 
 /* Research notice */
@@ -911,18 +961,20 @@ footer {
   .myth p { max-width: none; margin-top: .75rem; }
   .myth .ribbon { width: 42%; left: auto; right: 0; height: 82%; opacity: .22; mask-image: linear-gradient(90deg, #000, transparent); }
 }
-@media (max-width: 58rem) {
-  .navigation { gap: 1.1rem; }
+@media (max-width: 70rem) {
+  .header-inner { grid-template-columns: auto 1fr auto; }
+  .navigation { justify-self: center; gap: 1.1rem; }
   .navigation a, .header-tools .contact-link { font-size: .82rem; }
   .header-tools .contact-link { width: 8.2rem; }
   .header-tools { gap: 0; }
+}
+@media (max-width: 58rem) {
   .hero-art { width: 63%; top: var(--header); }
   .hero-art img { object-position: 62% center; }
   .hero-art::after { background: linear-gradient(180deg, var(--dark), transparent 21%); mask-image: none; }
   .hero-copy > p { max-width: 20rem; }
 }
-@media (max-width: 47.99rem) {
-  :root { --header: 4.5rem; --gutter: clamp(1.1rem, 5vw, 2rem); --section-gap: 3.35rem; }
+@media (max-width: 55rem) {
   .header-inner { display: flex; justify-content: space-between; }
   .brand { gap: .5rem; }
   .brand > span { font-size: 1.19rem; }
@@ -948,6 +1000,9 @@ footer {
   .navigation a + a { border-top: 1px solid #ffffff25; }
   .navigation svg { display: block; color: var(--color-gold); }
   .navigation a::after { display: none; }
+}
+@media (max-width: 47.99rem) {
+  :root { --header: 4.5rem; --gutter: clamp(1.1rem, 5vw, 2rem); --section-gap: 3.35rem; }
   .about { grid-template-columns: 1fr; }
   .about img { height: auto; min-height: 0; aspect-ratio: 1.52; }
   .about h2 { max-width: unset; }

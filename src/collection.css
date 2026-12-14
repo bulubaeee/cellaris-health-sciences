@@ -230,28 +230,6 @@
   letter-spacing: -.035em;
   overflow-wrap: anywhere;
 }
-.product-summary { margin-top: .85rem; color: var(--muted); line-height: 1.6; font-size: .96rem; }
-/* A single result uses the available space instead of leaving empty grid columns. */
-.product:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 26rem); }
-/* Reserve space above the stand for the stock badge and zoom control. */
-.product:only-child .product-photo.vial-preview img { max-height: calc(100% - 17.2% - 3.35rem); }
-.product:only-child .product-photo.packaging-preview img { top: 0; height: 100%; }
-@media (min-width: 48rem) {
-  .products:has(> .product:nth-child(2):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 56rem;
-    margin-inline: auto;
-  }
-  .product:only-child { flex-direction: row; width: min(100%, 56rem); }
-  .product:only-child :is(.product-photo, .product-placeholder) {
-    width: 42%;
-    aspect-ratio: 1.1;
-    border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
-  }
-  .product:only-child .product-copy { justify-content: center; padding: clamp(1.6rem, 3.2vw, 2.65rem); }
-  .product:only-child .product-offer { margin-block: 1.25rem; }
-  .product:only-child .product-actions { margin-top: 0; }
-}
 .stock {
   position: absolute;
   top: 1rem;
@@ -564,7 +542,7 @@
   .stock-filter:is(:hover, [data-active="true"]) { background: #fffaf0; border-color: #aa8340; }
   .products, .collection-empty { margin-top: clamp(1.25rem, 1.65vw, 1.65rem); }
   .product-count, .collection-toggle { order: 1; margin: 2rem 0 0; }
-  .collection:not(:has(.collection-toggle)) .product-count { flex-basis: 100%; text-align: center; margin-top: 1.25rem; }
+  .collection:not(:has(.collection-toggle)) .product-count { flex-basis: 100%; margin-top: 1.25rem; }
 }
 @media (64rem < width <= 75rem) {
   .collection.section-space { column-gap: 1rem; }

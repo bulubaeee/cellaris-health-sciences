@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Activity, ArrowRight, ArrowUpRight, BookOpen, Droplet, Egg,
-  FlaskConical, Leaf, Menu, Microscope, MoonStar, ScanLine, Search, Waypoints, X,
+  FlaskConical, Leaf, Menu, Microscope, MoonStar, Plus, ScanLine, Search, Waypoints, X,
 } from 'lucide-react'
 
-import { ContactButton, ContactChannels, ContactProvider, FooterContacts } from './ContactOptions.jsx'
+import { ContactChannels, ContactLinks, ContactProvider, FooterContacts } from './ContactOptions.jsx'
 import ContactForm from './ContactForm.jsx'
 import Collection, { categoryLinks } from './Collection.jsx'
 
@@ -22,12 +22,20 @@ const facts = [
   { title: 'How they differ', icon: FlaskConical, text: 'Each works differently. Some are FDA‑approved medicines. Others are still under study.' },
 ]
 
-const navigation = [
+const homeSections = [
   ['collection', 'Collection'],
   ['learn', 'Education'],
   ['about', 'About'],
   ['standards', 'Our standards'],
 ]
+
+const pages = [
+  { path: '/faq', label: 'FAQ', content: <FAQ /> },
+  { path: '/contacts', label: 'Contacts', content: <Contact standalone /> },
+]
+
+// Page links use native navigation. The homepage keeps its existing hash links.
+const page = pages.find(item => item.path === window.location.pathname.replace(/\/+$/, ''))
 
 function ActionLabel({ children }) {
   return (
@@ -49,7 +57,7 @@ function ActionLink({ children, secondary = false, className = '', ...props }) {
 
 function Brand({ onClick }) {
   return (
-    <a className="brand" onClick={onClick} href="#home" aria-label="Cellaris Health Sciences home">
+    <a className="brand" onClick={onClick} href="/#home" aria-label="Cellaris Health Sciences home">
       <img src="/cellaris-light.svg" width="26" height="48" alt="" />
       <span>Cellaris<small>Health Sciences</small></span>
     </a>
@@ -62,7 +70,8 @@ function Header() {
   const toggle = useRef(null)
 
   useEffect(() => {
-    const sections = [...navigation.map(([id]) => document.getElementById(id)), document.getElementById('contact')]
+    if (page) return
+    const sections = [...homeSections.map(([id]) => document.getElementById(id)), document.getElementById('contact')]
 
     function updateNavigation() {
       // Track the section in the upper third, including short sections at the end.
@@ -93,7 +102,7 @@ function Header() {
         toggle.current?.focus()
       }
     }
-    const desktop = window.matchMedia('(min-width: 48rem)')
+    const desktop = window.matchMedia('(width > 55rem)')
     const closeOnDesktop = () => { if (desktop.matches) setOpen(false) }
     document.addEventListener('keydown', closeOnEscape)
     desktop.addEventListener('change', closeOnDesktop)
@@ -114,10 +123,10 @@ function Header() {
       <div className="wrap header-inner">
         <Brand onClick={closeMenu} />
         <div className="header-tools">
-          <a href="#product-search" className="search-shortcut" aria-label="Search products" onClick={closeMenu}>
+          <a href="/#product-search" className="search-shortcut" aria-label="Search products" onClick={closeMenu}>
             <Search strokeWidth={1.6} size={21} aria-hidden="true" />
           </a>
-          <ActionLink className="contact-link" href="#contact" onClick={closeMenu}
+          <ActionLink className="contact-link" href={page ? '/contacts#inquiry-name' : '#contact'} onClick={closeMenu}
             aria-current={current === 'contact' ? 'location' : undefined}>
             Get in touch
           </ActionLink>
@@ -127,8 +136,13 @@ function Header() {
           </button>
         </div>
         <nav id="navigation" className={open ? 'navigation open' : 'navigation'} aria-label="Main navigation">
-          {navigation.map(([id, label]) => (
-            <a key={id} href={'#' + id} onClick={closeMenu} aria-current={current === id ? 'location' : undefined}>
+          {homeSections.map(([id, label]) => (
+            <a key={id} href={'/#' + id} onClick={closeMenu} aria-current={current === id ? 'location' : undefined}>
+              {label}<ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          ))}
+          {pages.map(({ path, label }) => (
+            <a key={path} href={path} onClick={closeMenu} aria-current={page?.path === path ? 'page' : undefined}>
               {label}<ArrowUpRight size={17} aria-hidden="true" />
             </a>
           ))}
@@ -281,9 +295,9 @@ function About() {
         <h2 id="about-title">Cellaris <em>Health Sciences</em></h2>
         <p>We bring research peptide labels, vial sizes, and educational guides together in one place.</p>
         <p>Looking for a specific item? We can help you find the right listing or clarify a detail on the label.</p>
-        <ContactButton className="about-inquiry">
+        <a className="about-inquiry" href="#contact">
           Ask a question <ArrowUpRight size={17} aria-hidden="true" />
-        </ContactButton>
+        </a>
       </div>
     </section>
   )
@@ -331,22 +345,86 @@ function BrandWaves() {
   )
 }
 
-function Contact() {
+function Contact({ standalone = false }) {
+  const Heading = standalone ? 'h1' : 'h2'
   return (
-    <section id="contact" className="contact-section" aria-labelledby="contact-heading" tabIndex={-1}>
+    <section id="contact" className={standalone ? 'contact-section contact-page' : 'contact-section'}
+      aria-labelledby="contact-heading" tabIndex={-1}>
       <BrandWaves />
       <div className="wrap contact-inner">
         <div className="contact-intro">
           <span className="eyebrow">Contact Cellaris</span>
-          <h2 id="contact-heading">Get in <em>touch</em></h2>
-          <p>Ask about labels, vial sizes, or availability. Include the product name or catalog code if you have it.</p>
-          <ContactChannels />
+          <Heading id="contact-heading">Get in <em>touch</em></Heading>
+          {standalone ? (
+            <>
+              <p>Choose a channel below to reach us directly. You can also draft a message in the form and copy it into your chat.</p>
+              <ContactLinks />
+            </>
+          ) : (
+            <>
+              <p>Ask about labels, vial sizes, or availability. Include the product name or catalog code if you have it.</p>
+              <ContactChannels />
+            </>
+          )}
         </div>
         <ContactForm>
           <ActionLabel>Preview message</ActionLabel>
         </ContactForm>
       </div>
     </section>
+  )
+}
+
+const questions = [
+  {
+    question: 'What does “for research use only” mean?',
+    answer: <>The products in our collection are for laboratory research and scientific studies only. They are not for human use. Read the <a href="#research-disclaimer">research disclaimer</a> for details.</>,
+  },
+  {
+    question: 'How do I find a specific product?',
+    answer: <>Use the <a href="/#product-search">collection search</a> to look up a product by name, catalog code, category or vial size. You can also narrow the list using the category and availability filters.</>,
+  },
+  {
+    question: 'Where can I check the label and vial size?',
+    answer: <>Open a product photo in the <a href="/#collection">collection</a> to see the label and product details. If the item has several sizes, select one to see the amount per vial.</>,
+  },
+  {
+    question: 'Are the displayed prices and stock levels current?',
+    answer: <>Prices and stock counts are examples. For current pricing or availability, <a href="/contacts">contact Cellaris</a> with the product name and vial size.</>,
+  },
+  {
+    question: 'What should I include in an inquiry?',
+    answer: 'Include the product name or catalog code, the vial size if you know it, and your question. If you need research documentation, tell us which document you’re looking for.',
+  },
+  {
+    question: 'Does the contact form send my message?',
+    answer: <>The form lets you preview and copy your message. To send it, choose a channel on the <a href="/contacts">Contacts page</a> and paste the message into the chat.</>,
+  },
+]
+
+function FAQ() {
+  return (
+    <article className="faq-page" aria-labelledby="faq-heading">
+      <header className="faq-banner">
+        <BrandWaves />
+        <div className="wrap">
+          <span className="eyebrow">Cellaris support</span>
+          <h1 id="faq-heading">Frequently asked <em>questions</em></h1>
+        </div>
+      </header>
+      <div className="wrap faq-list">
+        {questions.map(({ question, answer }, index) => (
+          <details key={question} name="faq" open={index === 0}>
+            <summary>{question}<Plus size={20} strokeWidth={1.6} aria-hidden="true" /></summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+        <p className="faq-contact">
+          Still have a question?
+          <a className="about-inquiry" href="/contacts">Contact Cellaris <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </p>
+      </div>
+    </article>
   )
 }
 
@@ -429,9 +507,9 @@ function Footer({ onCategory }) {
             <ul>
               {categoryLinks.map(({ name, href }) => (
                 <li key={href}>
-                  <a href={href} onClick={event => {
+                  <a href={'/' + href} onClick={event => {
                     // A second visit to the same URL doesn't fire hashchange.
-                    if (href === window.location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                    if (!page && href === window.location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
                       onCategory(name)
                     }
                   }}>
@@ -465,15 +543,20 @@ export default function App() {
 
   // On a direct visit the browser can look for the anchor before React mounts it.
   useEffect(() => {
+    if (page) document.title = page.label + ' | Cellaris Health Sciences'
     function followCategory(initial) {
       const link = categoryLinks.find(item => item.href === window.location.hash)
-      if (link) collection.current.browseCategory(link.name, initial)
+      if (link || window.location.hash === '#collection') {
+        collection.current?.browseCategory(link?.name, initial)
+      }
     }
     const onHashChange = () => followCategory(false)
     window.addEventListener('hashchange', onHashChange)
     followCategory(true)
     if (window.location.hash && window.scrollY === 0) {
-      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+      const target = document.getElementById(window.location.hash.slice(1))
+      target?.scrollIntoView({ behavior: 'instant' })
+      if (target instanceof HTMLInputElement) target.focus({ preventScroll: true })
     }
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
@@ -485,12 +568,16 @@ export default function App() {
         <a className="skip-link" href="#content">Skip to content</a>
         <Header />
         <main id="content">
-          <Hero />
-          <Collection ref={collection} />
-          <Education />
-          <About />
-          <Standards />
-          <Contact />
+          {page?.content ?? (
+            <>
+              <Hero />
+              <Collection ref={collection} />
+              <Education />
+              <About />
+              <Standards />
+              <Contact />
+            </>
+          )}
           <ResearchDisclaimer />
         </main>
         <Footer onCategory={name => collection.current.browseCategory(name)} />
