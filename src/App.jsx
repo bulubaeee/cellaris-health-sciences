@@ -359,9 +359,7 @@ function Contact({ standalone = false }) {
           <Heading id="contact-heading">Get in <em>touch</em></Heading>
           {standalone ? (
             <>
-              <p>{emailEnabled
-                ? 'Send our support team a message using the form, or reach us directly through one of the channels below.'
-                : 'Choose a channel below to reach us directly. You can also draft a message in the form and copy it into your chat.'}</p>
+              <p>Questions about a product or its documentation? Send us a message or contact us directly.</p>
               <ContactLinks />
             </>
           ) : (
@@ -372,7 +370,7 @@ function Contact({ standalone = false }) {
           )}
         </div>
         <ContactForm>
-          <ActionLabel>{emailEnabled ? 'Send message' : 'Preview message'}</ActionLabel>
+          <ActionLabel>{emailEnabled ? 'Send message' : 'Open email app'}</ActionLabel>
         </ContactForm>
       </div>
     </section>
@@ -401,10 +399,10 @@ const questions = [
     answer: 'Include the product name or catalog code, the vial size if you know it, and your question. If you need research documentation, tell us which document you’re looking for.',
   },
   {
-    question: 'Does the contact form send my message?',
+    question: 'How can I reach Cellaris support?',
     answer: emailEnabled
-      ? <>Yes. The <a href="/contacts">contact form</a> sends your message to Cellaris support. We’ll reply to the email address you provide.</>
-      : <>The form lets you preview and copy your message. To send it, choose a channel on the <a href="/contacts">Contacts page</a> and paste the message into the chat.</>,
+      ? <>Send a message through our <a href="/contacts">contact form</a>. We’ll reply to the email address you provide. You can also reach us on Viber or Facebook.</>
+      : <>Use the <a href="/contacts">contact form</a> to open a draft in your email app, then press Send. You can also reach us on Viber or Facebook.</>,
   },
 ]
 

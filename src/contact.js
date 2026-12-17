@@ -1,3 +1,11 @@
+export const supportEmail = 'cellarishealth@gmail.com'
+
+export function emailLink(subject, message) {
+  const inbox = 'mailto:' + supportEmail
+  if (!message) return inbox
+  return inbox + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message)
+}
+
 export const viberNumber = '+63 955 913 2359'
 export const viberLink = 'viber://chat?number=' + encodeURIComponent(viberNumber.replace(/\s/g, ''))
 export const facebookPage = 'https://www.facebook.com/cellarishealthsciences'

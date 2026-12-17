@@ -1,7 +1,8 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy, X } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Mail, X } from 'lucide-react'
 import {
-  facebookPage, telegramLink, telegramName, viberLink, viberNumber, whatsappLink, whatsappNumber,
+  emailLink, facebookPage, supportEmail, telegramLink, telegramName, viberLink, viberNumber,
+  whatsappLink, whatsappNumber,
 } from './contact'
 
 const OpenContact = createContext(null)
@@ -51,18 +52,23 @@ function WhatsAppIcon() {
   )
 }
 
-function contactMethods(message) {
+function socialChannels(message) {
   return [
-    { name: 'Viber', label: 'Message on Viber', Icon: ViberIcon, href: viberLink, number: viberNumber },
+    { name: 'Viber', label: 'Message on Viber', Icon: ViberIcon, href: viberLink, detail: viberNumber },
     { name: 'Facebook', label: 'Visit Facebook page', Icon: FacebookIcon, href: facebookPage, detail: 'Cellaris Health Sciences' },
     { name: 'Telegram', label: 'Message on Telegram', Icon: TelegramIcon, href: telegramLink, detail: telegramName },
-    { name: 'WhatsApp', label: 'Message on WhatsApp', Icon: WhatsAppIcon, href: whatsappLink(message), number: '+' + whatsappNumber },
+    { name: 'WhatsApp', label: 'Message on WhatsApp', Icon: WhatsAppIcon, href: whatsappLink(message), detail: '+' + whatsappNumber },
+  ].filter(method => method.href)
+}
+
+function contactMethods(message) {
+  return [
+    { name: 'Email', Icon: Mail, href: emailLink('Product inquiry', message), detail: supportEmail },
+    ...socialChannels(message),
   ]
 }
 
 function ChannelLink({ href, label, children }) {
-  if (!href) return <span>{children}</span>
-
   const external = href.startsWith('https://')
   return (
     <a href={href} aria-label={label} title={label} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
@@ -74,15 +80,14 @@ function ChannelLink({ href, label, children }) {
 export function ContactChannels() {
   return (
     <div className="contact-channels" role="group" aria-label="Contact options">
-      {contactMethods().map(({ name, label, Icon, href }) => href ? (
-        <ChannelLink key={name} href={href} label={label}>
-          <Icon />
-        </ChannelLink>
-      ) : (
-        <span key={name} role="img" aria-label={name} title={name}>
-          <Icon />
-        </span>
-      ))}
+      <a className="contact-email" href={emailLink()}>
+        <Mail size={20} strokeWidth={1.7} aria-hidden="true" />{supportEmail}
+      </a>
+      <div className="contact-socials">
+        {socialChannels().map(({ name, label, Icon, href }) => (
+          <ChannelLink key={name} href={href} label={label}><Icon /></ChannelLink>
+        ))}
+      </div>
     </div>
   )
 }
@@ -90,11 +95,11 @@ export function ContactChannels() {
 export function FooterContacts() {
   return (
     <ul className="footer-contacts" aria-labelledby="footer-contacts">
-      {contactMethods().map(({ name, Icon, href, number, detail }) => (
+      {contactMethods().map(({ name, Icon, href, detail }) => (
         <li key={name}>
           <ChannelLink href={href}>
-            <span className="footer-channel-name"><Icon />{name}</span>
-            {href && <span className="footer-channel-detail">{number || detail}</span>}
+            <span className="footer-channel-name"><Icon aria-hidden="true" />{name}</span>
+            <span className="footer-channel-detail">{detail}</span>
           </ChannelLink>
         </li>
       ))}
@@ -103,13 +108,12 @@ export function FooterContacts() {
 }
 
 export function ContactLinks({ message }) {
-  const methods = contactMethods(message || 'Hello Cellaris! I would like to learn more about your research peptide collection.')
   return (
     <div className="contact-options">
-      {methods.filter(method => method.href).map(({ name, href, Icon, number, detail }) => (
+      {contactMethods(message).map(({ name, href, Icon, detail }) => (
         <ChannelLink key={name} href={href}>
           <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
-          <span>{name === 'Viber' ? 'Open Viber' : name} <span>{number || detail}</span></span>
+          <span>{name} <span>{detail}</span></span>
           <ArrowUpRight size={16} aria-hidden="true" />
         </ChannelLink>
       ))}
@@ -117,7 +121,7 @@ export function ContactLinks({ message }) {
   )
 }
 
-export function InquiryDraft({ message }) {
+function InquiryDraft({ message }) {
   const [status, setStatus] = useState('')
   const draft = useRef(null)
 

@@ -1,17 +1,17 @@
 # Cellaris support email
 
-Both contact forms stay in preview mode until you set all three EmailJS values.
+The homepage and Contacts page share one form. With all three EmailJS values set, **Send message** submits the inquiry directly. Otherwise, **Open email app** prepares a draft for the visitor to send. If EmailJS fails, the form retains the message and offers the same fallback.
 
 ## Set up the templates
 
-Connect your sending account in the [EmailJS dashboard](https://dashboard.emailjs.com/). Create two templates and paste each HTML file into the corresponding template's HTML editor. Use your connected sender as the default **From Email** for both.
+Connect `cellarishealth@gmail.com` in the [EmailJS dashboard](https://dashboard.emailjs.com/). Create two templates and paste each HTML file into the corresponding template's HTML editor. Use your connected sender as the default **From Email** for both.
 
 | Setting | Support team | Client auto-reply |
 | --- | --- | --- |
 | HTML | [support-notification.html](support-notification.html) | [client-auto-reply.html](client-auto-reply.html) |
 | Subject | New Cellaris inquiry — {{subject}} | We received your message — Cellaris Health Sciences |
-| To Email | Your support inbox | `{{reply_to}}` |
-| Reply-To | `{{reply_to}}` | Your support inbox |
+| To Email | `cellarishealth@gmail.com` | `{{reply_to}}` |
+| Reply-To | `{{reply_to}}` | `cellarishealth@gmail.com` |
 | From Name | Cellaris Website | Cellaris Health Sciences |
 
 Open the support team's template, select **Auto-Reply**, choose the client template, and save. The site submits the team template once. EmailJS sends the linked confirmation. Each successful pair uses two email requests.
