@@ -1,17 +1,63 @@
-import { useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
-import { emailLink } from './contact'
-import { emailEnabled, sendInquiry } from './emailjs.js'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowRight, ArrowUp, Check, ChevronDown, X } from 'lucide-react'
+import { sendInquiry } from './emailjs.js'
 
 const topics = ['General inquiry', 'Product details', 'Availability', 'Research documentation', 'Other']
 
-function openEmailDraft({ subject, message, from_name, reply_to, phone }) {
-  const body = [message.trim(), '', from_name.trim(), reply_to.trim()]
-  if (phone.trim()) body.push(phone.trim())
-  window.location.href = emailLink(subject, body.join('\r\n'))
+const returnDelay = 5
+
+function InquirySuccess({ standalone, onDismiss }) {
+  const dialog = useRef(null)
+  const [seconds, setSeconds] = useState(returnDelay)
+  const Arrow = standalone ? ArrowRight : ArrowUp
+
+  function returnHome() {
+    dialog.current.close()
+    onDismiss()
+    window.location.replace(standalone ? '/' : '#home')
+  }
+
+  useLayoutEffect(() => {
+    const modal = dialog.current
+    modal.showModal()
+    const timer = window.setInterval(() => setSeconds(value => value - 1), 1000)
+    return () => {
+      window.clearInterval(timer)
+      modal.close()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (seconds === 0) returnHome()
+  }, [seconds])
+
+  return (
+    <dialog ref={dialog} className="contact-dialog" aria-labelledby="success-title"
+      aria-describedby="success-copy success-countdown" onCancel={onDismiss}>
+      <div className="entry-panel inquiry-success">
+        <button type="button" className="label-close" aria-label="Close and stay on this page" onClick={onDismiss}>
+          <X size={19} aria-hidden="true" />
+        </button>
+        <div className="success-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" style={{ animationDuration: returnDelay + 's' }}>
+            <circle cx="32" cy="32" r="31" pathLength="1" />
+          </svg>
+          <Check size={30} strokeWidth={1.8} />
+        </div>
+        <h2 id="success-title">Message <em>sent.</em></h2>
+        <p id="success-copy">Thanks for contacting Cellaris. Our team will reply by email.</p>
+        <button type="button" className="action-link" onClick={returnHome}>
+          {standalone ? 'Back to home' : 'Back to top'} <Arrow size={18} aria-hidden="true" />
+        </button>
+        <p id="success-countdown" role="timer">
+          Returning {standalone ? 'home' : 'to the top'} in {seconds} {seconds === 1 ? 'second' : 'seconds'}
+        </p>
+      </div>
+    </dialog>
+  )
 }
 
-export default function ContactForm({ children }) {
+export default function ContactForm({ children, standalone }) {
   const [status, setStatus] = useState('idle')
   const sending = status === 'sending'
 
@@ -20,11 +66,6 @@ export default function ContactForm({ children }) {
     if (sending) return
     const form = event.currentTarget
     const fields = Object.fromEntries(new FormData(form))
-
-    if (!emailEnabled || event.nativeEvent.submitter?.value === 'draft') {
-      openEmailDraft(fields)
-      return
-    }
 
     setStatus('sending')
     try {
@@ -37,7 +78,7 @@ export default function ContactForm({ children }) {
   }
 
   return (
-    <form className="inquiry-form" aria-label="Your inquiry" aria-describedby="inquiry-note"
+    <form className="inquiry-form" aria-label="Your inquiry"
       onSubmit={submitInquiry} onChange={() => setStatus('idle')}>
       <fieldset className="inquiry-fields" disabled={sending}>
         <label>
@@ -70,19 +111,14 @@ export default function ContactForm({ children }) {
         </label>
       </fieldset>
       <div className="inquiry-actions">
-        <button type="submit" className="action-link" disabled={sending}>{children}</button>
-        <p id="inquiry-note" role="status" data-status={status}>
-          {status === 'idle' && (emailEnabled ? 'We’ll reply by email.' : 'Review and send the draft in your email app.')}
-          {sending && 'Sending your message…'}
-          {status === 'sent' && <><Check size={17} aria-hidden="true" /> Message sent. We’ll reply by email.</>}
-          {status === 'error' && (
-            <>
-              We couldn’t confirm delivery.{' '}
-              <button type="submit" value="draft">Open in your email app</button>
-            </>
-          )}
+        <button type="submit" className="action-link" disabled={sending}>
+          {sending ? 'Sending…' : children}
+        </button>
+        <p id="inquiry-note" role="status" data-status={status} className="empty:sr-only">
+          {status === 'error' && 'We couldn’t confirm delivery. Please try again.'}
         </p>
       </div>
+      {status === 'sent' && <InquirySuccess standalone={standalone} onDismiss={() => setStatus('idle')} />}
     </form>
   )
 }

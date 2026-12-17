@@ -6,7 +6,6 @@ import {
 
 import { ContactChannels, ContactLinks, ContactProvider, FooterContacts } from './ContactOptions.jsx'
 import ContactForm from './ContactForm.jsx'
-import { emailEnabled } from './emailjs.js'
 import Collection, { catalogFeatures, categoryLinks } from './Collection.jsx'
 
 const habits = [
@@ -27,7 +26,6 @@ const homeSections = [
   ['collection', 'Collection'],
   ['learn', 'Education'],
   ['about', 'About'],
-  ['standards', 'Our standards'],
 ]
 
 const pages = [
@@ -369,8 +367,8 @@ function Contact({ standalone = false }) {
             </>
           )}
         </div>
-        <ContactForm>
-          <ActionLabel>{emailEnabled ? 'Send message' : 'Open email app'}</ActionLabel>
+        <ContactForm standalone={standalone}>
+          <ActionLabel>Send message</ActionLabel>
         </ContactForm>
       </div>
     </section>
@@ -400,9 +398,7 @@ const questions = [
   },
   {
     question: 'How can I reach Cellaris support?',
-    answer: emailEnabled
-      ? <>Send a message through our <a href="/contacts">contact form</a>. We’ll reply to the email address you provide. You can also reach us on Viber or Facebook.</>
-      : <>Use the <a href="/contacts">contact form</a> to open a draft in your email app, then press Send. You can also reach us on Viber or Facebook.</>,
+    answer: <>Send a message through our <a href="/contacts">contact form</a>. We’ll reply to the email address you provide. You can also reach us on Viber or Facebook.</>,
   },
 ]
 

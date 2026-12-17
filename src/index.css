@@ -731,9 +731,48 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .inquiry-actions .action-link:disabled { cursor: wait; opacity: .7; }
 #inquiry-note { color: #52665f; font-size: .85rem; line-height: 1.5; }
 #inquiry-note[data-status="error"] { color: #963b2c; }
-#inquiry-note button { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
-#inquiry-note[data-status="sent"] { display: flex; align-items: center; gap: .45rem; color: var(--forest); }
-#inquiry-note svg { flex: none; }
+
+/* Inquiry confirmation */
+.inquiry-success { text-align: center; }
+.success-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  aspect-ratio: 1;
+  margin: .35rem auto 1.2rem;
+  color: var(--color-gold);
+  border-radius: 50%;
+  background: #e9c5860d;
+  box-shadow: inset 0 0 0 2px #e9c58638;
+}
+.success-mark > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  transform: rotate(-90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .success-mark > svg:first-child { animation: countdown linear forwards; }
+}
+@keyframes countdown { to { stroke-dashoffset: 1; } }
+#success-copy {
+  margin: .9rem auto 1.65rem;
+  color: #e1ece5;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.inquiry-success .action-link { gap: .65rem; }
+#success-countdown {
+  margin-top: .9rem;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+  color: #c8ded5;
+}
 
 @media (max-width: 68rem) {
   .standards-list { column-gap: 1.5rem; }
