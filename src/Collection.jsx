@@ -5,6 +5,14 @@ import {
 } from 'lucide-react'
 import { ContactButton } from './ContactOptions.jsx'
 
+// Uncomment a line to bring that part of the catalog back.
+export const catalogFeatures = {
+  // availabilityFilter: true,
+  // stockBadges: true,
+  // stepByStep: true,
+  // samplePrices: true,
+}
+
 const previewCount = 6
 const filters = ['All', 'Available', 'Out of stock', 'Coming soon']
 const allProducts = 'All Products'
@@ -61,16 +69,36 @@ const products = [
     },
   },
   { name: 'CG Booster', code: 'CLS-001', image: 'cls-001.webp', variants: [{ samplePrice: 2250, sampleStock: 1 }] },
-  { name: 'Matrixyl 3000', code: 'CLS-005', variants: [{ samplePrice: 1450 }] },
-  { name: 'Argireline', code: 'CLS-006', variants: [{ samplePrice: 1350 }] },
-  { name: 'SNAP-8', code: 'CLS-007', variants: [{ samplePrice: 1650 }] },
-  { name: 'Rice Peptides', code: 'CLS-008', variants: [{ samplePrice: 950 }] },
-  { name: 'Oat Peptides', code: 'CLS-009', variants: [{ samplePrice: 850 }] },
+  { name: 'Selank * Semax', code: 'XS20', variants: [{ size: '10 mg' }] },
+  {
+    name: 'Retatrutide',
+    variants: [
+      { code: 'RT15', size: '15 mg' },
+      { code: 'RT30', size: '30 mg' },
+    ],
+  },
+  { name: 'Ipamorelin', code: 'IP10', variants: [{ size: '10 mg' }] },
+  {
+    name: 'Tesamorelin',
+    variants: [
+      { code: 'TESA10', size: '10 mg' },
+      { code: 'TESA5', size: '5 mg' },
+    ],
+  },
+  { name: 'AHK-Cu', code: 'AU100', variants: [{ size: '100 mg' }] },
+  { name: 'MOTS-C', code: 'MS10', variants: [{ size: '10 mg' }] },
+  { name: 'Epithalon', code: 'EP10', variants: [{ size: '10 mg' }] },
+  { name: 'NAD+', code: 'NAD500', variants: [{ size: '500 mg' }] },
+  { name: 'Kisspeptin', code: 'KS10', variants: [{ size: '10 mg' }] },
+  { name: 'Matrixyl 3000', code: 'CLS-005', variants: [{ samplePrice: 1450, upcoming: true }] },
+  { name: 'Argireline', code: 'CLS-006', variants: [{ samplePrice: 1350, upcoming: true }] },
+  { name: 'SNAP-8', code: 'CLS-007', variants: [{ samplePrice: 1650, upcoming: true }] },
+  { name: 'Rice Peptides', code: 'CLS-008', variants: [{ samplePrice: 950, upcoming: true }] },
+  { name: 'Oat Peptides', code: 'CLS-009', variants: [{ samplePrice: 850, upcoming: true }] },
 ]
 
-// A missing count is an upcoming release. Zero means an existing item sold out.
-function availability({ sampleStock }) {
-  if (sampleStock == null) return 'Coming soon'
+function availability({ sampleStock, upcoming }) {
+  if (sampleStock == null) return upcoming ? 'Coming soon' : null
   return sampleStock > 0 ? 'Available' : 'Out of stock'
 }
 
@@ -78,6 +106,7 @@ function StockBadge({ variant }) {
   const count = variant.sampleStock
   const low = count > 0 && count <= 3
   let label = availability(variant)
+  if (!label) return null
   if (low) label = count === 1 ? '1 item left' : count + ' items left'
   else if (count > 0) label = count + ' in stock'
 
@@ -89,7 +118,7 @@ function StockBadge({ variant }) {
 }
 
 function searchable(value) {
-  return value.toLowerCase().replace(/\band\b|[\s&-]+/g, '')
+  return value.toLowerCase().replace(/\band\b|[\s&*+×-]+/g, '')
 }
 
 function matchProducts(term, category, filter) {
@@ -100,10 +129,10 @@ function matchProducts(term, category, filter) {
     const variants = filter === 'All'
       ? product.variants
       : product.variants.filter(variant => availability(variant) === filter)
-    const matchesProduct = searchable(product.code).includes(term) ||
-      tags.some(tag => searchable(tag).includes(term))
-    const initialVariant = variants.find(({ size }) =>
-      matchesProduct || searchable(product.name + (size ?? '')).includes(term)
+    const matchesCategory = tags.some(tag => searchable(tag).includes(term))
+    const initialVariant = variants.find(({ size, code = product.code }) =>
+      matchesCategory || searchable(code).includes(term) ||
+      searchable(product.name + (size ?? '')).includes(term)
     )
     return initialVariant ? [{ product: { ...product, variants }, initialVariant }] : []
   })
@@ -115,11 +144,11 @@ function InquiryButton({ product, variant }) {
   const status = availability(variant)
   const item = size ? name + ' (' + size + ' per vial)' : name
   const upcoming = status === 'Coming soon'
-  const question = {
-    'Coming soon': 'Could you let me know when it will be available?',
-    'Out of stock': 'Could you let me know when it will be back in stock?',
-    Available: 'Could you share the product specifications and confirm availability?',
-  }[status]
+  let question = 'Could you share the product specifications and confirm availability?'
+  if (upcoming) question = 'Could you let me know when it will be available?'
+  else if (catalogFeatures.stockBadges && status === 'Out of stock') {
+    question = 'Could you let me know when it will be back in stock?'
+  }
   const message = 'Hello Cellaris! I have a question about ' + item + ' [' + code + ']. ' + question
 
   return (
@@ -140,6 +169,7 @@ function InquiryButton({ product, variant }) {
 }
 
 function SamplePrice({ amount, inDialog = false }) {
+  if (amount == null) return null
   return (
     <p className="sample-price" aria-live="polite" aria-atomic="true">
       {inDialog && <Tag size={17} strokeWidth={1.6} aria-hidden="true" />}
@@ -269,7 +299,7 @@ function ProductPreview({ product, variant, onSelect, dialog }) {
           </div>
         </dl>
       )}
-      <SamplePrice amount={samplePrice} inDialog />
+      {catalogFeatures.samplePrices && <SamplePrice amount={samplePrice} inDialog />}
     </>
   )
 
@@ -308,11 +338,13 @@ function ProductPreview({ product, variant, onSelect, dialog }) {
               Cellaris <span>{code}</span>
             </p>
             <h3 id={titleId}>{name}</h3>
-            {guide ? (
+            {guide && catalogFeatures.stepByStep ? (
               <ProductGuide product={product} size={size} selected={selected} onSelect={setSelected}>
                 {overview}
               </ProductGuide>
-            ) : overview}
+            ) : (
+              <div className="label-overview">{overview}</div>
+            )}
             <InquiryButton product={product} variant={variant} />
             <p className="label-research">
               <FlaskConical size={15} strokeWidth={1.6} aria-hidden="true" />
@@ -325,9 +357,10 @@ function ProductPreview({ product, variant, onSelect, dialog }) {
   )
 }
 
-function ProductCard({ product, initialVariant, cardRef }) {
-  const { code, image, name } = product
+function ProductCard({ product: listing, initialVariant, cardRef }) {
   const [variant, setVariant] = useState(initialVariant)
+  const product = variant.code ? { ...listing, code: variant.code } : listing
+  const { code, image, name } = product
   const { size, samplePrice } = variant
   const dialog = useRef(null)
   const action = size ? 'View details' : 'View packaging'
@@ -340,7 +373,7 @@ function ProductCard({ product, initialVariant, cardRef }) {
           <img src="/cellaris-mark.svg" width="40" height="74" alt="" />
         </div>
       )}
-      <StockBadge variant={variant} />
+      {catalogFeatures.stockBadges && <StockBadge variant={variant} />}
       <div className="product-copy">
         <div className="product-meta">
           <h3>{name}</h3>
@@ -348,7 +381,7 @@ function ProductCard({ product, initialVariant, cardRef }) {
         </div>
         <div className="product-offer">
           <VialOptions product={product} size={size} onSelect={setVariant} />
-          <SamplePrice amount={samplePrice} />
+          {catalogFeatures.samplePrices && <SamplePrice amount={samplePrice} />}
         </div>
         <div className="product-actions">
           {image && (
@@ -390,8 +423,9 @@ export default function Collection({ ref }) {
   }), [])
 
   const term = searchable(query)
-  const matches = Object.fromEntries(filters.map(label => [label, matchProducts(term, category, label)]))
-  const results = matches[filter]
+  const matches = catalogFeatures.availabilityFilter &&
+    Object.fromEntries(filters.map(label => [label, matchProducts(term, category, label)]))
+  const results = matches ? matches[filter] : matchProducts(term, category, 'All')
   const visible = expanded ? results : results.slice(0, previewCount)
 
   function toggleProducts(event) {
@@ -430,7 +464,9 @@ export default function Collection({ ref }) {
       <div className="collection-heading">
         <div>
           <h2 id="collection-title">The peptide <em>collection</em></h2>
-          <p className="catalog-note">Prices and stock levels are for preview only.</p>
+          {(catalogFeatures.samplePrices || catalogFeatures.stockBadges || catalogFeatures.availabilityFilter) && (
+            <p className="catalog-note">Prices and stock levels are for preview only.</p>
+          )}
         </div>
         <div className="product-search" role="search" aria-label="Peptide collection">
           <Search size={18} aria-hidden="true" />
@@ -470,21 +506,23 @@ export default function Collection({ ref }) {
               ? <>Showing {visible.length} of {results.length} products</>
               : <>{results.length} {results.length === 1 ? 'product' : 'products'}</>}
           </p>
-          <label className="stock-filter" data-active={filter !== 'All'}>
-            <SlidersHorizontal size={16} strokeWidth={1.7} aria-hidden="true" />
-            <span aria-hidden="true">{filter === 'All' ? 'Availability' : filter}</span>
-            <ChevronDown size={15} aria-hidden="true" />
-            <select aria-label="Filter by availability" value={filter} onChange={event => {
-              setFilter(event.target.value)
-              setExpanded(false)
-            }}>
-              {filters.map(label => (
-                <option key={label} value={label}>
-                  {label === 'All' ? 'All statuses' : label} ({matches[label].length})
-                </option>
-              ))}
-            </select>
-          </label>
+          {catalogFeatures.availabilityFilter && (
+            <label className="stock-filter" data-active={filter !== 'All'}>
+              <SlidersHorizontal size={16} strokeWidth={1.7} aria-hidden="true" />
+              <span aria-hidden="true">{filter === 'All' ? 'Availability' : filter}</span>
+              <ChevronDown size={15} aria-hidden="true" />
+              <select aria-label="Filter by availability" value={filter} onChange={event => {
+                setFilter(event.target.value)
+                setExpanded(false)
+              }}>
+                {filters.map(label => (
+                  <option key={label} value={label}>
+                    {label === 'All' ? 'All statuses' : label} ({matches[label].length})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </div>
 
@@ -492,7 +530,7 @@ export default function Collection({ ref }) {
         <div className="products" id="collection-products">
           {visible.map(({ product, initialVariant }, index) => (
             <ProductCard
-              key={product.code + (initialVariant.size ?? '')}
+              key={initialVariant.code ? initialVariant.code + ':' + term : product.code + (initialVariant.size ?? '')}
               product={product}
               initialVariant={initialVariant}
               cardRef={index === previewCount ? firstExtra : undefined}
@@ -501,7 +539,7 @@ export default function Collection({ ref }) {
         </div>
       ) : (
         <div className="collection-empty">
-          <p>No products match your search and filter.</p>
+          <p>No products match your selection.</p>
           <button type="button" onClick={resetSearch}>Show all products</button>
         </div>
       )}

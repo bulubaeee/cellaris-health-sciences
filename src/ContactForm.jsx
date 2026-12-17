@@ -1,25 +1,48 @@
 import { useRef, useState } from 'react'
 import { ChevronDown, Pencil, X } from 'lucide-react'
 import { InquiryDraft } from './ContactOptions.jsx'
+import { emailEnabled, sendInquiry } from './emailjs.js'
 
 const topics = ['General inquiry', 'Product details', 'Availability', 'Research documentation', 'Other']
+const statusText = {
+  idle: emailEnabled ? 'We’ll reply by email.' : 'No email will be sent.',
+  sending: 'Sending your message…',
+  sent: 'Message sent. Thank you for contacting Cellaris.',
+  error: 'We couldn’t confirm delivery. Please try again or contact us directly.',
+}
 
 export default function ContactForm({ children }) {
   const dialog = useRef(null)
   const [draft, setDraft] = useState(null)
+  const [status, setStatus] = useState('idle')
+  const sending = status === 'sending'
 
-  // Preview only. Keep the named fields on the form for a future EmailJS integration.
-  function preview(event) {
+  async function submitInquiry(event) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    setDraft(Object.fromEntries(fields))
-    dialog.current.showModal()
+    if (sending) return
+    const form = event.currentTarget
+    const fields = Object.fromEntries(new FormData(form))
+    if (!emailEnabled) {
+      setDraft(fields)
+      dialog.current.showModal()
+      return
+    }
+
+    setStatus('sending')
+    try {
+      await sendInquiry(fields)
+      form.reset()
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
     <>
-      <form className="inquiry-form" aria-label="Your inquiry" aria-describedby="preview-note" onSubmit={preview}>
-        <div className="inquiry-fields">
+      <form className="inquiry-form" aria-label="Your inquiry" aria-describedby="inquiry-note"
+        onSubmit={submitInquiry} onChange={() => setStatus('idle')}>
+        <fieldset className="inquiry-fields" disabled={sending}>
           <label>
             Full name
             <input id="inquiry-name" name="from_name" autoComplete="name" placeholder="Your full name" required maxLength={100} pattern=".*\S.*" />
@@ -48,10 +71,10 @@ export default function ContactForm({ children }) {
               placeholder="How can we help?"
               onChange={event => event.target.setCustomValidity(event.target.value.trim() ? '' : 'Please enter a message.')} />
           </label>
-        </div>
+        </fieldset>
         <div className="inquiry-actions">
-          <button type="submit" className="action-link">{children}</button>
-          <p id="preview-note">No email will be sent.</p>
+          <button type="submit" className="action-link" disabled={sending}>{children}</button>
+          <p id="inquiry-note" role="status" data-status={status}>{statusText[status]}</p>
         </div>
       </form>
       <dialog ref={dialog} className="contact-dialog inquiry-preview" aria-labelledby="preview-title"

@@ -409,8 +409,8 @@
   .inquiry-cta:active { transform: scale(.97); }
 }
 .product-actions .inquiry-channel { display: none; }
+.product-actions .inquiry-link:only-child { width: 100%; }
 .product[data-status="Coming soon"] .inquiry-link {
-  width: 100%;
   color: var(--ink);
   border: 1px solid #aac2b4;
   background: transparent;
@@ -430,7 +430,9 @@
   .product-details svg { display: none; }
 }
 @container (max-width: 15rem) {
-  .product-code, .vial-icon, .product-details { display: none; }
+  .vial-icon, .product-details { display: none; }
+  .product-meta { flex-direction: column; align-items: flex-start; gap: .25rem; }
+  .product-code { font-size: .65rem; }
   .inquiry-link { width: 100%; }
   .product-actions { border-top: none; padding-top: 0; }
   .product-offer .sample-price { font-size: .7rem; }
@@ -718,6 +720,7 @@ html:has(.label-dialog[open]) { overflow: hidden; }
 .label-panels [role="tabpanel"] { grid-area: 1 / 1; min-width: 0; }
 .label-panels [aria-hidden="true"][role="tabpanel"] { visibility: hidden; }
 .label-overview { display: grid; grid-template-rows: auto 1fr 2fr auto; }
+.label-copy > .label-overview { display: block; margin-bottom: 1.25rem; }
 .label-overview:has(.size-switch) { grid-template-rows: auto auto 1fr auto; }
 .label-overview .label-description { margin-bottom: 1.25rem; }
 .label-copy .label-overview .vial-options { margin: 0; min-height: 2.6rem; padding-top: 0; }

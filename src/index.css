@@ -663,6 +663,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 }
 .inquiry-fields {
   display: grid;
+  min-width: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem 1.4rem;
 }
@@ -714,7 +715,10 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
   .inquiry-actions .action-link:is(:hover, :focus-visible) svg { transform: translateX(.25rem); }
 }
 .inquiry-preview .action-link { width: 100%; min-height: 50px; gap: .6rem; }
-#preview-note { color: #60736c; font-size: .81rem; }
+.inquiry-actions .action-link:disabled { cursor: wait; opacity: .7; }
+#inquiry-note { color: #60736c; font-size: .81rem; }
+#inquiry-note[data-status="error"] { color: #963b2c; }
+#inquiry-note[data-status="sent"] { color: var(--forest); }
 .inquiry-preview .contact-panel h2 { font-size: clamp(2rem, 5vw, 2.55rem); margin: 0 2.5rem .5rem 0; }
 .inquiry-preview .contact-panel > p { color: #c7dad2; font-size: .9rem; }
 .inquiry-preview dl { display: grid; gap: .55rem; margin-block: 1.5rem 1rem; font-size: .92rem; }

@@ -6,7 +6,8 @@ import {
 
 import { ContactChannels, ContactLinks, ContactProvider, FooterContacts } from './ContactOptions.jsx'
 import ContactForm from './ContactForm.jsx'
-import Collection, { categoryLinks } from './Collection.jsx'
+import { emailEnabled } from './emailjs.js'
+import Collection, { catalogFeatures, categoryLinks } from './Collection.jsx'
 
 const habits = [
   { name: 'Sleep', icon: MoonStar, text: 'Aim for 7+ hours. Keep a regular bedtime and wake time, even on weekends.' },
@@ -358,7 +359,9 @@ function Contact({ standalone = false }) {
           <Heading id="contact-heading">Get in <em>touch</em></Heading>
           {standalone ? (
             <>
-              <p>Choose a channel below to reach us directly. You can also draft a message in the form and copy it into your chat.</p>
+              <p>{emailEnabled
+                ? 'Send our support team a message using the form, or reach us directly through one of the channels below.'
+                : 'Choose a channel below to reach us directly. You can also draft a message in the form and copy it into your chat.'}</p>
               <ContactLinks />
             </>
           ) : (
@@ -369,7 +372,7 @@ function Contact({ standalone = false }) {
           )}
         </div>
         <ContactForm>
-          <ActionLabel>Preview message</ActionLabel>
+          <ActionLabel>{emailEnabled ? 'Send message' : 'Preview message'}</ActionLabel>
         </ContactForm>
       </div>
     </section>
@@ -383,15 +386,15 @@ const questions = [
   },
   {
     question: 'How do I find a specific product?',
-    answer: <>Use the <a href="/#product-search">collection search</a> to look up a product by name, catalog code, category or vial size. You can also narrow the list using the category and availability filters.</>,
+    answer: <>Use the <a href="/#product-search">collection search</a> to look up a product by name, catalog code, category or vial size. You can also filter by category{catalogFeatures.availabilityFilter && ' and availability'}.</>,
   },
   {
     question: 'Where can I check the label and vial size?',
     answer: <>Open a product photo in the <a href="/#collection">collection</a> to see the label and product details. If the item has several sizes, select one to see the amount per vial.</>,
   },
   {
-    question: 'Are the displayed prices and stock levels current?',
-    answer: <>Prices and stock counts are examples. For current pricing or availability, <a href="/contacts">contact Cellaris</a> with the product name and vial size.</>,
+    question: 'How can I check pricing and availability?',
+    answer: <>For current pricing or availability, <a href="/contacts">contact Cellaris</a> with the product name and vial size.</>,
   },
   {
     question: 'What should I include in an inquiry?',
@@ -399,7 +402,9 @@ const questions = [
   },
   {
     question: 'Does the contact form send my message?',
-    answer: <>The form lets you preview and copy your message. To send it, choose a channel on the <a href="/contacts">Contacts page</a> and paste the message into the chat.</>,
+    answer: emailEnabled
+      ? <>Yes. The <a href="/contacts">contact form</a> sends your message to Cellaris support. We’ll reply to the email address you provide.</>
+      : <>The form lets you preview and copy your message. To send it, choose a channel on the <a href="/contacts">Contacts page</a> and paste the message into the chat.</>,
   },
 ]
 
